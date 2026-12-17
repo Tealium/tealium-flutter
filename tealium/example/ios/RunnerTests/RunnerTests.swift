@@ -7,14 +7,19 @@ import TealiumCollect
 import TealiumRemoteCommands
 import TealiumLifecycle
 import TealiumVisitorService
-import tealium
+@testable import tealium
 
 class RunnerTests: XCTestCase {
     
-    var tealiumPlugin: TealiumPlugin?
+    var tealiumPlugin: TealiumPlugin!
 
     override func setUpWithError() throws {
         tealiumPlugin = TealiumPlugin()
+    }
+
+    override func tearDownWithError() throws {
+        tealiumPlugin.handle(FlutterMethodCall(methodName: "terminateInstance", arguments: nil)) { _ in }
+        tealiumPlugin = nil
     }
 
     func testExample() {
@@ -24,53 +29,50 @@ class RunnerTests: XCTestCase {
     
     // MARK: - Tealium Plugin Tests
     
-    func testInitializeSucceeds_WithBasicConfig() throws {
-        let call = FlutterMethodCall( methodName: "initialize", arguments: TestData.basicConfig )
-        tealiumPlugin!.handle( call, result: { result in
-            guard let result = result as? Bool else {
-                return XCTFail("Invalid Result")
-            }
-            XCTAssertTrue(result)
-        })
+    func testInitializeSucceeds_WithBasicConfig() {
+        let initialized = expectation(description: "initialize result")
+        tealiumPlugin.handle(methodCall("initialize", TestData.basicConfig)) { result in
+            XCTAssertNil(result)
+            initialized.fulfill()
+        }
+        wait(for: [initialized], timeout: 10)
+        XCTAssertNotNil(tealiumPlugin.tealium)
     }
     
-    func testInitializeFails_WithInvalidConfig() throws {
-        let call = FlutterMethodCall( methodName: "initialize", arguments: TestData.invalidConfig )
-        tealiumPlugin!.handle( call, result: { result in
-            guard let result = result as? Bool else {
-                return XCTFail("Invalid Result")
-            }
-            XCTAssertFalse(result)
-        })
+    func testInitializeFails_WithInvalidConfig() {
+        let initialized = expectation(description: "initialize result")
+        tealiumPlugin.handle(methodCall("initialize", TestData.invalidConfig)) { result in
+            XCTAssertEqual((result as? FlutterError)?.code, "MISSING_PARAMETER")
+            initialized.fulfill()
+        }
+        wait(for: [initialized], timeout: 1)
+        XCTAssertNil(tealiumPlugin.tealium)
     }
     
-    func testTealiumConfigFrom_ReturnsNil_WhenNoAccountProfileEnvironment() {
-        
+    func testTealiumConfigFrom_Throws_WhenNoAccountProfileEnvironment() {
         var config = ["account": "testAccount"]
         
-        var result = tealiumPlugin!.tealiumConfig(from: config)
-        
-        XCTAssertNil(result)
+        assertThrowsMissingParameter(try tealiumPlugin.tealiumConfig(from: methodCall("initialize", config)))
         
         config = ["account": "testAccount", "profile": "testProfile"]
         
-        result = tealiumPlugin!.tealiumConfig(from: config)
-        
-        XCTAssertNil(result)
+        assertThrowsMissingParameter(try tealiumPlugin.tealiumConfig(from: methodCall("initialize", config)))
     }
     
-    func testTealiumConfigFrom_Succeeds_WithExpectedOutput() {
-        let result = tealiumPlugin!.tealiumConfig(from: TestData.fullConfig)!
-        let collectors = result.collectors.map { $0.description }
-        let dispatchers = result.dispatchers.map { $0.description }
+    func testTealiumConfigFrom_Succeeds_WithExpectedOutput() throws {
+        let result = try tealiumPlugin.tealiumConfig(from: methodCall("initialize", TestData.fullConfig))
+        let collectors = result.collectors?.map { String(describing: $0) }
+        let dispatchers = result.dispatchers?.map { String(describing: $0) }
         
-//        XCTAssertEqual(result.consentPolicy, .gdpr)
+        if case .gdpr? = result.consentPolicy {} else {
+            XCTFail("Expected gdpr consent policy")
+        }
         XCTAssertFalse(result.consentLoggingEnabled)
         XCTAssertEqual(result.consentExpiry?.time, 30)
         XCTAssertEqual(result.consentExpiry?.unit, .days)
         XCTAssertEqual(result.existingVisitorId, "someCustomVisitorId")
-        XCTAssertEqual(collectors, "[TealiumSwift.AppDataModule, TealiumSwift.ConnectivityModule, TealiumSwift.DeviceDataModule, TealiumSwift.LifecycleModule, TealiumSwift.VisitorServiceModule]")
-        XCTAssertEqual(dispatchers, "[TealiumSwift.TagManagementModule, TealiumSwift.CollectModule, TealiumSwift.RemoteCommandsModule]")
+        XCTAssertEqual(collectors, ["AppDataModule", "ConnectivityModule", "DeviceDataModule", "LifecycleModule", "VisitorServiceModule"])
+        XCTAssertEqual(dispatchers, ["TagManagementModule", "CollectModule", "RemoteCommandsModule"])
         XCTAssertFalse(result.shouldUseRemotePublishSettings)
         XCTAssertFalse(result.qrTraceEnabled)
         XCTAssertFalse(result.deepLinkTrackingEnabled)
@@ -86,7 +88,7 @@ class RunnerTests: XCTestCase {
     }
     
     func testConsentPolicyFrom_ReturnsNil() {
-        let result = tealiumPlugin!.consentPolicyFrom("invalidValue")
+        let result = tealiumPlugin.consentPolicyFrom("invalidValue")
         
         XCTAssertNil(result)
     }
@@ -96,37 +98,37 @@ class RunnerTests: XCTestCase {
         let expected = ["session", "forever", "untilRestart", "session"]
         
         expiries.enumerated().forEach {
-            let result = tealiumPlugin!.expiryFrom($0.element)
+            let result = tealiumPlugin.expiryFrom($0.element)
             XCTAssertEqual(result.description, expected[$0.offset])
         }
     }
     
-    func testDispatchFrom_ReturnsTealiumEvent_WhenNoTypeProvided() {
+    func testDispatchFrom_ReturnsTealiumEvent_WhenNoTypeProvided() throws {
         let dispatch: [String: Any] = ["eventName": "someEvent", "dataLayer": ["foo": "bar"]]
         
-        guard let _ = tealiumPlugin!.dispatchFrom(dispatch) as? TealiumEvent else {
-            return XCTFail("Wrong return type, should be TealiumEvent")
-        }
+        let result = try tealiumPlugin.dispatchFrom(methodCall("track", dispatch))
+        
+        XCTAssertTrue(result is TealiumEvent, "Wrong return type, should be TealiumEvent")
     }
     
-    func testDispatchFrom_ReturnsTealiumView() {
+    func testDispatchFrom_ReturnsTealiumView() throws {
         let dispatch: [String: Any] = ["type": "view", "viewName": "someView", "dataLayer": ["foo": "bar"]]
         
-        guard let _ = tealiumPlugin!.dispatchFrom(dispatch) as? TealiumView else {
-            return XCTFail("Wrong return type, should be TealiumEvent")
-        }
+        let result = try tealiumPlugin.dispatchFrom(methodCall("track", dispatch))
+        
+        XCTAssertTrue(result is TealiumView, "Wrong return type, should be TealiumView")
     }
     
-    func testDispatchFrom_ReturnsNil_WhenNoEventName() {
+    func testDispatchFrom_Throws_WhenNoEventName() {
         let dispatch = ["type": "event"]
         
-        XCTAssertNil(tealiumPlugin!.dispatchFrom(dispatch))
+        assertThrowsMissingParameter(try tealiumPlugin.dispatchFrom(methodCall("track", dispatch)))
     }
     
-    func testDispatchFrom_ReturnsNil_WhenNoViewName() {
+    func testDispatchFrom_Throws_WhenNoViewName() {
         let dispatch = ["type": "view"]
         
-        XCTAssertNil(tealiumPlugin!.dispatchFrom(dispatch))
+        assertThrowsMissingParameter(try tealiumPlugin.dispatchFrom(methodCall("track", dispatch)))
     }
     
     func testLogLevelFrom_ReturnsExpectedValues() {
@@ -134,27 +136,39 @@ class RunnerTests: XCTestCase {
         let expected = ["error", "info", "debug", "error", "silent"]
         
         logLevels.enumerated().forEach {
-            let result = tealiumPlugin!.logLevelFrom($0.element)
+            let result = tealiumPlugin.logLevelFrom($0.element)
             XCTAssertEqual(result.description.lowercased(), expected[$0.offset])
         }
     }
     
-    func testRemoteAPIEnabled_WhenRemoteCommandsDispatcherNotPresent() {
+    func testRemoteAPIEnabled_WhenRemoteCommandsDispatcherNotPresent() throws {
         let config = ["account": "testAccount", "profile": "testProfile", "environment": "testEnvironment", "dispatchers": ["Collect", "TagManagement"]] as [String : Any]
         
-        let result = tealiumPlugin!.tealiumConfig(from: config)
+        let result = try tealiumPlugin.tealiumConfig(from: methodCall("initialize", config))
         
-        XCTAssertNotNil(result)
-        XCTAssertNil(result?.remoteAPIEnabled) // Should be nil when RemoteCommands not present (default behavior)
+        XCTAssertNil(result.remoteAPIEnabled) // Should be nil when RemoteCommands not present (default behavior)
     }
     
-    func testRemoteAPIEnabled_WhenRemoteCommandsDispatcherPresent() {
+    func testRemoteAPIEnabled_WhenRemoteCommandsDispatcherPresent() throws {
         let config = ["account": "testAccount", "profile": "testProfile", "environment": "testEnvironment", "dispatchers": ["Collect", "TagManagement", "RemoteCommands"]] as [String : Any]
         
-        let result = tealiumPlugin!.tealiumConfig(from: config)
+        let result = try tealiumPlugin.tealiumConfig(from: methodCall("initialize", config))
         
-        XCTAssertNotNil(result)
-        XCTAssertTrue(result?.remoteAPIEnabled ?? false) // Should be true when RemoteCommands is present
+        XCTAssertTrue(result.remoteAPIEnabled ?? false) // Should be true when RemoteCommands is present
+    }
+
+    // MARK: - Helpers
+
+    private func methodCall(_ method: String, _ arguments: [String: Any]) -> FlutterMethodCall {
+        FlutterMethodCall(methodName: method, arguments: arguments)
+    }
+
+    private func assertThrowsMissingParameter<T>(_ expression: @autoclosure () throws -> T,
+                                                 file: StaticString = #filePath,
+                                                 line: UInt = #line) {
+        XCTAssertThrowsError(try expression(), file: file, line: line) { error in
+            XCTAssertEqual((error as? TealiumError)?.code, "MISSING_PARAMETER", file: file, line: line)
+        }
     }
 
 }
@@ -177,7 +191,7 @@ fileprivate struct TestData {
 
 // MARK: - Extensions
 
-extension Expiry: CustomStringConvertible {
+extension Expiry: @retroactive CustomStringConvertible {
     public var description: String {
         switch self {
         case .forever:
