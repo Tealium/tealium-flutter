@@ -1,11 +1,15 @@
-## 4.X
+## 5.X
 
 [Full documentation](https://docs.tealium.com/platforms/flutter/install/)
 
-### 4.2.0 (Dec 2026)
-* **Breaking change:** iOS: Removed CocoaPods support. The plugin is now distributed through Swift Package Manager (SPM) only, which Flutter uses by default since 3.44 (the CocoaPods trunk became read-only on December 2, 2026). Apps that turned SPM off (`enable-swift-package-manager: false` in `pubspec.yaml`, or `flutter config --no-enable-swift-package-manager`) must turn it back on, or pin `tealium: 4.1.0` and the companion plugins to their previous versions. See [Swift Package Manager for app developers](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers).
+### 5.0.0 (Dec 2026)
+* **Breaking change:** iOS: Removed CocoaPods support. The plugin is now distributed through Swift Package Manager (SPM) only, which Flutter uses by default since 3.44 (the CocoaPods trunk became read-only on December 2, 2026). Apps that turned SPM off (`enable-swift-package-manager: false` in `pubspec.yaml`, or `flutter config --no-enable-swift-package-manager`) must turn it back on, or stay on `tealium` 4.1.0 and the previous major versions of the companion plugins. See [Swift Package Manager for app developers](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers).
 * iOS: Raised the minimum Tealium Swift SDK version to 2.19.0.
-    * With the DeviceData collector and memory reporting enabled, memory values (`app_memory_usage`, `memory_free`, `memory_physical`, etc.) are now whole megabytes as integers instead of strings, for example `35` instead of `"35.75MB"`. This also affects the values returned by `gatherTrackData()`. Check any Tealium iQ mappings, extensions or app code that rely on the old string format.
+    * With the DeviceData collector and memory reporting enabled, memory values (`app_memory_usage`, `memory_free`, `memory_physical`, etc.) are now whole megabytes as integers instead of strings, for example `35` instead of `"35.75MB"`. This also affects the values returned by `gatherTrackData()`. Check any Tealium iQ mappings, extensions or app code that rely on the old string format. `tealium` 4.1.0 can also resolve Tealium Swift 2.19.0, so staying on 4.1.0 does not keep the old format.
+
+## 4.X
+
+[Full documentation](https://docs.tealium.com/platforms/flutter/install/)
 
 ### 4.1.0 (Oct 2026)
 * Android: Migrated to Flutter's built-in Kotlin support so the plugin builds with Android Gradle Plugin (AGP) 9.0 and later.
