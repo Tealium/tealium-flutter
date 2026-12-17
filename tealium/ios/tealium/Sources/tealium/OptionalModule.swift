@@ -7,11 +7,7 @@
 
 import Foundation
 
-#if SWIFT_PACKAGE
-    import TealiumCore
-#else
-    import TealiumSwift
-#endif
+import TealiumCore
 
 public protocol OptionalModule {
     func configure(config: TealiumConfig)

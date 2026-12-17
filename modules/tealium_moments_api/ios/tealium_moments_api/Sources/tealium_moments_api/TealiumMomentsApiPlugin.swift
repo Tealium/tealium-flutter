@@ -2,12 +2,8 @@ import Flutter
 import UIKit
 import tealium
 
-#if SWIFT_PACKAGE
-    import TealiumCore
-    import TealiumMomentsAPI
-#else
-    import TealiumSwift
-#endif
+import TealiumCore
+import TealiumMomentsAPI
 
 public class TealiumMomentsApiPlugin: NSObject, FlutterPlugin, OptionalModule {
 

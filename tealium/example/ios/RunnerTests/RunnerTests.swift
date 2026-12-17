@@ -1,7 +1,12 @@
 import Flutter
 import UIKit
 import XCTest
-import TealiumSwift
+import TealiumCore
+import TealiumTagManagement
+import TealiumCollect
+import TealiumRemoteCommands
+import TealiumLifecycle
+import TealiumVisitorService
 import tealium
 
 class RunnerTests: XCTestCase {

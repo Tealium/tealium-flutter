@@ -80,7 +80,7 @@
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
-				F7F3CF16FD5677119BEA5E95 /* Pods */,
+
 			);
 			sourceTree = "<group>";
 		};
@@ -107,13 +107,7 @@
 			path = Runner;
 			sourceTree = "<group>";
 		};
-		F7F3CF16FD5677119BEA5E95 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
+
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */

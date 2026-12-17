@@ -7,11 +7,7 @@
 
 import Foundation
 
-#if SWIFT_PACKAGE
-    import TealiumMomentsAPI
-#else
-    import TealiumSwift
-#endif
+import TealiumMomentsAPI
 
 extension EngineResponse {
     func asDictionary() -> [String: Any] {

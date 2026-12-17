@@ -1,3 +1,8 @@
+## 3.2.0
+* **Breaking change:** iOS: Removed CocoaPods support. The plugin is now distributed through Swift Package Manager (SPM) only, which Flutter uses by default since 3.44. Apps that turned SPM off must turn it back on, or pin `tealium_adobevisitor: 3.1.0` and `tealium: 4.1.0`.
+* iOS: Raised the minimum tealium-swift version to 2.19.0.
+* Updated `tealium` dependency to ^4.2.0.
+
 ## 3.1.0
 * Android: Migrated to Flutter's built-in Kotlin support so the plugin builds with Android Gradle Plugin (AGP) 9.0 and later.
 * Minimum requirements raised to Flutter 3.44 / Dart 3.12.
