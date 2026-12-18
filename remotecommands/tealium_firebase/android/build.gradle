@@ -1,5 +1,5 @@
 group 'com.tealium.flutter.remotecommands.firebase'
-version '4.1.0'
+version '5.0.0'
 
 allprojects {
     repositories {

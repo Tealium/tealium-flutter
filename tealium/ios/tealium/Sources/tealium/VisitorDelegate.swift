@@ -1,9 +1,5 @@
-#if SWIFT_PACKAGE
-    import TealiumCore
-    import TealiumVisitorService
-#else
-    import TealiumSwift
-#endif
+import TealiumCore
+import TealiumVisitorService
 
 public class VisitorDelegate: VisitorServiceDelegate {
     public func didUpdate(visitorProfile: TealiumVisitorProfile) {

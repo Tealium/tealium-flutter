@@ -1,5 +1,5 @@
 group = "com.tealium.flutter.moments_api.tealium_moments_api"
-version = "3.1.0"
+version = "4.0.0"
 
 allprojects {
     repositories {

@@ -1,13 +1,9 @@
 import Flutter
 import UIKit
 
-#if SWIFT_PACKAGE
-    import TealiumCore
-    import TealiumRemoteCommands
-    import TealiumVisitorService
-#else
-    import TealiumSwift
-#endif
+import TealiumCore
+import TealiumRemoteCommands
+import TealiumVisitorService
 
 @objc(TealiumPlugin)
 public class TealiumPlugin: NSObject, FlutterPlugin {

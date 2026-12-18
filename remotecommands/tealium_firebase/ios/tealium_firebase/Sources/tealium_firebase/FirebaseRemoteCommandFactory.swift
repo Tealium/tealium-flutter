@@ -9,11 +9,7 @@ import Foundation
 import TealiumFirebase
 import tealium
 
-#if SWIFT_PACKAGE
-    import TealiumRemoteCommands
-#else
-    import TealiumSwift
-#endif
+import TealiumRemoteCommands
 
 class FirebaseRemoteCommandFactory: RemoteCommandFactory {
     var name: String = "FirebaseRemoteCommand"

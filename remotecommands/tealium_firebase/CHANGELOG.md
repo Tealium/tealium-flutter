@@ -1,3 +1,10 @@
+## 5.0.0
+* **Breaking change:** iOS: Removed CocoaPods support. The plugin is now distributed through Swift Package Manager (SPM) only, which Flutter uses by default since 3.44. Apps that turned SPM off must turn it back on, or stay on `tealium_firebase` 4.1.0 and `tealium` 4.1.0.
+* **Breaking change:** iOS: Updated TealiumFirebase to 5.x, which uses Firebase iOS SDK 13 and requires Xcode 26.2 or later. Apps that must stay on Firebase 12 should stay on `tealium_firebase` 4.1.0.
+* iOS: Firebase Analytics needs the `-ObjC` linker flag when installed through SPM (CocoaPods used to add it automatically). In Xcode, add `-ObjC` to **Build Settings ▸ Other Linker Flags** of the `Runner` target.
+* iOS: Raised the minimum tealium-swift version to 2.19.0, as required by TealiumFirebase 5.x.
+* Updated `tealium` dependency to ^5.0.0.
+
 ## 4.1.0
 * Android: Migrated to Flutter's built-in Kotlin support so the plugin builds with Android Gradle Plugin (AGP) 9.0 and later.
 * Minimum requirements raised to Flutter 3.44 / Dart 3.12.

@@ -9,11 +9,7 @@ import Foundation
 import TealiumBraze
 import tealium
 
-#if SWIFT_PACKAGE
-    import TealiumRemoteCommands
-#else
-    import TealiumSwift
-#endif
+import TealiumRemoteCommands
 
 class BrazeRemoteCommandFactory: RemoteCommandFactory {
     var name: String = "BrazeRemoteCommand"

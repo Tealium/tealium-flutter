@@ -3,11 +3,7 @@ import TealiumAdobeVisitorAPI
 import UIKit
 import tealium
 
-#if SWIFT_PACKAGE
-    import TealiumCore
-#else
-    import TealiumSwift
-#endif
+import TealiumCore
 
 @objc(TealiumAdobeVisitorPlugin)
 public class TealiumAdobeVisitorPlugin: NSObject, FlutterPlugin, OptionalModule {

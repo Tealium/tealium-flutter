@@ -6,7 +6,7 @@ import 'events/event_emitter.dart';
 
 class Tealium {
   static const String pluginName = 'Tealium-Flutter';
-  static const String pluginVersion = '4.1.0';
+  static const String pluginVersion = '5.0.0';
   static const MethodChannel _channel = MethodChannel('tealium');
   static EventEmitter emitter = EventEmitter();
   static final Map<String, Function> _remoteCommands = Map();
@@ -16,9 +16,9 @@ class Tealium {
   ///
   /// Throws a [PlatformException] on failure.
   static Future<void> initialize(TealiumConfig config) async {
-    if (config.dispatchers
-        .toString()
-        .contains(Dispatchers.RemoteCommands.toString())) {
+    if (config.dispatchers.toString().contains(
+      Dispatchers.RemoteCommands.toString(),
+    )) {
       _handleListener(EventListenerNames.remoteCommand);
     }
     config.remoteCommands?.forEach((command) {
@@ -56,19 +56,16 @@ class Tealium {
       'sessionCountingEnabled': config.sessionCountingEnabled,
       'test': "test",
       'remoteCommands': config.remoteCommands
-          ?.map((e) => {
-                "id": e.id,
-                "url": e.url,
-                "path": e.path,
-              })
+          ?.map((e) => {"id": e.id, "url": e.url, "path": e.path})
           .toList(),
       'visitorIdentityKey': config.visitorIdentityKey,
-      'webViewLoggingEnabled': config.webViewLoggingEnabled
+      'webViewLoggingEnabled': config.webViewLoggingEnabled,
     });
 
-    await addToDataLayer(
-        {'plugin_name': pluginName, 'plugin_version': pluginVersion},
-        Expiry.forever);
+    await addToDataLayer({
+      'plugin_name': pluginName,
+      'plugin_version': pluginVersion,
+    }, Expiry.forever);
   }
 
   /// Tracks a [TealiumDispatch]
@@ -79,13 +76,13 @@ class Tealium {
       await _channel.invokeMethod('track', {
         'viewName': dispatch.viewName,
         'dataLayer': dispatch.dataLayer,
-        'type': 'view'
+        'type': 'view',
       });
     } else if (dispatch is TealiumEvent) {
       await _channel.invokeMethod('track', {
         'eventName': dispatch.eventName,
         'dataLayer': dispatch.dataLayer,
-        'type': 'event'
+        'type': 'event',
       });
     }
   }
@@ -97,9 +94,13 @@ class Tealium {
 
   /// Adds a key value pair to the data layer with a specified [Expiry]
   static Future<void> addToDataLayer(
-      Map<String, Object> data, Expiry expiry,) async {
-    await _channel.invokeMethod(
-        'addToDataLayer', {'data': data, 'expiry': expiry.toString()});
+    Map<String, Object> data,
+    Expiry expiry,
+  ) async {
+    await _channel.invokeMethod('addToDataLayer', {
+      'data': data,
+      'expiry': expiry.toString(),
+    });
   }
 
   /// Removes a List of keys from the data layer
@@ -119,12 +120,9 @@ class Tealium {
     String id,
     Function callback,
   ) async {
-    await addRemoteCommand(RemoteCommand(
-      id,
-      callback: callback,
-      path: null,
-      url: null,
-    ));
+    await addRemoteCommand(
+      RemoteCommand(id, callback: callback, path: null, url: null),
+    );
   }
 
   /// Adds a [RemoteCommand] to the [RemoteCommands] Dispatcher
@@ -154,8 +152,9 @@ class Tealium {
   }
 
   static Future<void> setConsentStatus(ConsentStatus status) async {
-    await _channel
-        .invokeMethod('setConsentStatus', {'status': status.toString()});
+    await _channel.invokeMethod('setConsentStatus', {
+      'status': status.toString(),
+    });
   }
 
   /// Retrieves the current user [ConsentStatus]
@@ -167,10 +166,12 @@ class Tealium {
 
   /// Sets a List of [ConsentCategories] for the user
   static Future<void> setConsentCategories(
-      List<ConsentCategories> categories,) async {
+    List<ConsentCategories> categories,
+  ) async {
     var categoriesList = categories.map((item) => item.toString()).toList();
-    await _channel
-        .invokeMethod('setConsentCategories', {'categories': categoriesList});
+    await _channel.invokeMethod('setConsentCategories', {
+      'categories': categoriesList,
+    });
   }
 
   /// Retrieves the current [ConsentCategories] for which the user is consented
@@ -227,7 +228,10 @@ class Tealium {
   static Future<void> _methodCallHandler(MethodCall call) async {
     if (call.method.toString() == 'callListener') {
       emitter.emit(
-          call.arguments[EventListenerNames.name], null, call.arguments);
+        call.arguments[EventListenerNames.name],
+        null,
+        call.arguments,
+      );
     }
   }
 

@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tealium/tealium-swift",
       "state" : {
-        "revision" : "0c902201dba1c1904e8dad43abd2a5678f637323",
-        "version" : "2.18.3"
+        "revision" : "f6a2f0fc12eb6d9fac584bb88e7623b7d2d1d164",
+        "version" : "2.19.0"
       }
     }
   ],

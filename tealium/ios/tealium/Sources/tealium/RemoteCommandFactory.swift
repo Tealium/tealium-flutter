@@ -7,11 +7,7 @@
 
 import Foundation
 
-#if SWIFT_PACKAGE
-    import TealiumRemoteCommands
-#else
-    import TealiumSwift
-#endif
+import TealiumRemoteCommands
 
 public protocol RemoteCommandFactory {
     var name: String { get }
